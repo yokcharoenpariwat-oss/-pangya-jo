@@ -1,13 +1,11 @@
 #ifndef _GG_AUTH_SERVER_H_
 #define _GG_AUTH_SERVER_H_
 
-#include <cstdint>
-
 #ifndef _WIN32
 	typedef unsigned short	WORD;
-	typedef uint32_t		DWORD;
+	typedef unsigned long	DWORD;
 	typedef void*			LPVOID;
-	typedef int            	BOOL;
+	typedef int            BOOL;
 #endif
 								
 #ifdef _EXPORT_DLL

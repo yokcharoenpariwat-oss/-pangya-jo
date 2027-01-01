@@ -6,7 +6,6 @@
 #ifndef _STDA_GAME_GUARD_TYPE_HPP
 
 #include "../CSAuth/GGAuth.hpp"
-#include <cstdint>
 
 namespace stdA {
 

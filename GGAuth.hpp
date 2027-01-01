@@ -5,29 +5,14 @@
 #pragma once
 #ifndef _STDA_GGAUTH_HPP
 
-#if defined(_WIN32)
 #include <Windows.h>
-#elif defined(__linux__)
-#include "../../Projeto IOCP/UTIL/WinPort.h"
-#include "../../Projeto IOCP/UTIL/event.hpp"
-#include "../../Projeto IOCP/THREAD POOL/thread.h"
-#endif
 
 #include <cstdint>
 
-// 1 - Usa minha GG Server Lib
-#define MY_GG_SRV_LIB 1
-
 #if INTPTR_MAX == INT64_MAX
-	#if MY_GG_SRV_LIB == 1
-		#include "../../GGSrvLib26-1/GGSrvLib26-1/GGSrvLib26-1.h"
-	#endif
+//#incldue "new_gameguard"
 #elif INTPTR_MAX == INT32_MAX
-	#if MY_GG_SRV_LIB == 1
-		#include "../../GGSrvLib26-1/GGSrvLib26-1/GGSrvLib26-1.h"
-	#else
-		#include "ggsrv26.h"
-	#endif
+#include "ggsrv26.h"
 #else
 #error Unknown pointer size or missing size macros!
 #endif
@@ -71,7 +56,7 @@ namespace stdA {
 #endif
 
 // Disable GG, por enquanto, por que ele � x86
-#if INTPTR_MAX == INT64_MAX && MY_GG_SRV_LIB == 0
+#if INTPTR_MAX == INT64_MAX
 #define GGAUTHS_API
 #define	NPLOG_DEBUG	0x00000001 
 #define	NPLOG_ERROR	0x00000002
@@ -101,11 +86,11 @@ namespace stdA {
 		UINT32	m_UserFlag;
 	} GG_CSAUTH_STATE, *PGG_CSAUTH_STATE;
 
-	/*uint32_t InitGameguardAuth(const char* _path, uint32_t _numActiveSession, bool _check, uint32_t _flag);
+	unsigned long InitGameguardAuth(const char* _path, unsigned long _numActiveSession, bool _check, unsigned long _flag);
 
 	void CleanupGameguardAuth(void);
 
-	uint32_t GGAuthUpdateTimer();*/
+	unsigned long GGAuthUpdateTimer();
 
 	// My CSAuth2
 	class CCSAuth2 {
@@ -122,11 +107,10 @@ namespace stdA {
 
 	protected:
 		bool m_bAuth;
-
-		uint32_t m_socket_id;
+		LPGGAUTH m_auth;
 
 	public:
-		void  Init(uint32_t _socket_id);
+		void  Init();
 		UINT32 GetAuthQuery();
 		UINT32 CheckAuthAnswer();
 		UINT32 CheckUserCSAuth(bool bCheck);
@@ -141,29 +125,20 @@ namespace stdA {
 
 	class GGAuth {
 		public:
-			GGAuth(uint32_t _numActiveSession = 1000u);
+			GGAuth(unsigned long _numActiveSession = 1000ul);
 			~GGAuth();
 
 		protected:
-#if defined(_WIN32)
 			static DWORD WINAPI updateTimerProc(LPVOID lpParameter);
-#elif defined(__linux__)
-			static void* updateTimerProc(void* lpParameter);
-#endif
 
 		private:
 			bool m_state;
 
 			// Thread updateTimeProc
-#if defined(_WIN32)
 			HANDLE m_quit_update_timer;	// Finish;
 			HANDLE m_thread_update_timer;
-#elif defined(__linux__)
-			Event *m_quit_update_timer;	// Finish;
-			thread *m_thread_update_timer;
-#endif
 
-			const uint32_t m_time_sleep = (5000 * 60); // 5min
+			const unsigned long m_time_sleep = (5000 * 60); // 5min
 	};
 
 	typedef Singleton< GGAuth > SGGAuth;
