@@ -1,13 +1,13 @@
 // Arquivo cmd_player_info.hpp
-// Criado em 29/07/2018 as 18:08 por Acrisio
+// Criado em 15/06/2020 as 16:35 por Acrisio
 // Defini��o da classe CmdPlayerInfo
 
-#pragma	once
+#pragma once
 #ifndef _STDA_CMD_PLAYER_INFO_HPP
 #define _STDA_CMD_PLAYER_INFO_HPP
 
 #include "../../Projeto IOCP/PANGYA_DB/pangya_db.h"
-#include "../TYPE/pangya_message_st.hpp"
+#include "../TYPE/pangya_rank_st.hpp"
 
 namespace stdA {
 	class CmdPlayerInfo : public pangya_db {
@@ -22,17 +22,18 @@ namespace stdA {
 			player_info& getInfo();
 
 		protected:
-			void lineResult(result_set::ctx_res* _result, uint32_t _index_result) override;
+			void lineResult(result_set::ctx_res *_result, uint32_t _index_result) override;
 			response* prepareConsulta(database& _db) override;
 
-			virtual std::string _getName() override { return "CmdPlayerInfo"; };
-			virtual std::wstring _wgetName() override { return L"CmdPlayerInfo"; };
+			// Class Name
+			std::string _getName() override { return "CmdPlayerInfo"; };
+			std::wstring _wgetName() override { return L"CmdPlayerInfo"; };
 
 		private:
 			uint32_t m_uid;
 			player_info m_pi;
 
-			const char* m_szConsulta = "pangya.ProcGetPlayerInfoMessage";
+			const char* m_szConsulta = "pangya.ProcGetPlayerInfoRank";
 	};
 }
 

@@ -1,33 +1,48 @@
 // Arquivo player_manager.hpp
-// Criado em 29/07/2018 as 13:44 por Acrisio
-// Defini��o da classe player_manager
+// Criado em 21/11/2020 as 13:31 por Acrisio
+// Defini��o da classe PlayerManager
 
 #pragma once
 #ifndef _STDA_PLAYER_MANAGER_HPP
 #define _STDA_PLAYER_MANAGER_HPP
 
-#include <vector>
-#include "player.hpp"
-#include "../../Projeto IOCP/SOCKET/session_manager.hpp"
-#include "../TYPE/pangya_message_st.hpp"
+#if defined(_WIN32)
+#include <Windows.h>
+#elif defined(__linux__)
+#include "../../Projeto IOCP/UTIL/WinPort.h"
+#include <pthread.h>
+#endif
+
+#include "../../Projeto IOCP/TYPE/smart_calculator_type.hpp"
+#include "../../Projeto IOCP/TYPE/singleton.h"
+
+#include <map>
 
 namespace stdA {
-	class player_manager : public session_manager {
+
+	class PlayerManager {
 		public:
-			player_manager(threadpool& _threadpool, uint32_t _max_session);
-			virtual ~player_manager();
+			PlayerManager();
+			virtual ~PlayerManager();
 
-			//virtual void clear();
+			stContext* makePlayerCtx(const uint32_t _uid, eTYPE_CALCULATOR_CMD _type);
+			stContext* getPlayerCtx(const uint32_t _uid, eTYPE_CALCULATOR_CMD _type);
+			void removeAllPlayerCtx(const uint32_t _uid);
 
-			virtual player *findPlayer(uint32_t _uid, bool _oid = false);
-			
-			virtual std::vector< player* > findAllGM();
+		protected:
+			void clearPlayersContext();
 
-			virtual std::map< uint32_t, player* > findAllFriend(std::vector< FriendInfoEx* > _v_friend);
+		protected:
+			std::map< stKeyPlayer, stContext > m_player_ctx;
 
-			// Procura todos players online pelo Guild UID
-			virtual std::map< uint32_t, player* > findAllGuildMember(uint32_t _guild_uid);
+#if defined(_WIN32)
+			CRITICAL_SECTION m_cs;
+#elif defined(__linux__)
+			pthread_mutex_t m_cs;
+#endif
 	};
+
+	typedef Singleton< PlayerManager > sPlayerManager;
 }
 
 #endif // !_STDA_PLAYER_MANAGER_HPP

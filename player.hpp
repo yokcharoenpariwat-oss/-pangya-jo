@@ -1,31 +1,33 @@
 // Arquivo player.hpp
-// Criado em 22/10/2017 por Acrisio
-// Definição da classe player
+// Criado em 15/06/2020 as 14:54 por Acrisio
+// Definiï¿½ï¿½o da classe player
 
 #pragma once
-#ifndef _STDA_CLIENTE_HPP
-#define _STDA_CLIENTE_HPP
+#ifndef _STDA_PLAYER_HPP
+#define _STDA_PLAYER_HPP
 
-#include "../TYPE/client_info.h"
 #include "../../Projeto IOCP/SOCKET/session.h"
 #include "../../Projeto IOCP/THREAD POOL/threadpool_base.hpp"
+
+#include "../TYPE/player_info.hpp"
 
 namespace stdA {
 	class player : public session {
 		public:
-			player(threadpool_base& _threapool);
+			player(threadpool_base& _threadpool);
 			virtual ~player();
+
+			virtual bool clear() override;
 
 			virtual unsigned char getStateLogged() override;
 
-			virtual unsigned long getUID() override;
-			virtual unsigned long getCapability() override;
+			virtual uint32_t getUID() override;
+			virtual uint32_t getCapability() override;
 			virtual char* getNickname() override;
 			virtual char* getID() override;
 
 		public:
-			ClientInfo m_ci;
+			PlayerInfo m_pi;
 	};
 }
-
-#endif // !_STDA_CLIENTE_HPP
+#endif // !_STDA_PLAYER_HPP

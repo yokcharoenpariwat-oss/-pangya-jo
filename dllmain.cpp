@@ -1,10 +1,17 @@
 // dllmain.cpp : Define o ponto de entrada para o aplicativo DLL.
+
 #if defined(_WIN32)
-//#include "pch.h"
-#include <Windows.h>
-#elif defined(__linux__)
-#include "Protocol70.hpp"
+#pragma pack(1)
 #endif
+
+#if defined(_WIN32)
+#include "pch.h"
+#include <Windows.h>
+#endif
+
+#include <iostream>
+
+#include "../SOCKET/pool.hpp"
 
 #if defined(_WIN32)
 BOOL APIENTRY DllMain( HMODULE hModule,
@@ -15,15 +22,19 @@ BOOL APIENTRY DllMain( HMODULE hModule,
     switch (ul_reason_for_call)
     {
     case DLL_PROCESS_ATTACH:
-    case DLL_THREAD_ATTACH:
+	  case DLL_THREAD_ATTACH:
+		  break;
     case DLL_THREAD_DETACH:
+		  break;
     case DLL_PROCESS_DETACH:
+		stdA::sPool::getInstance().close();
         break;
     }
     return TRUE;
 }
 #elif defined(__linux__)
 __attribute__((destructor)) void fini() {
-    Protocol70::destroy();
+	stdA::sPool::getInstance().close();
 }
 #endif
+

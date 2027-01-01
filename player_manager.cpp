@@ -1,142 +1,223 @@
 // Arquivo player_manager.cpp
-// Criado em 29/07/2018 as 13:50 por Acrisio
-// Implementa��o da classe player_manager
+// Criado em 21/11/2020 as 13:33 Por Acrisio
+// Implementa��o da classe PlayerManager
 
 #if defined(_WIN32)
-#pragma once
-#endif
-
-#if defined(_WIN32)
-#include <WinSock2.h>
+#pragma pack(1)
 #endif
 
 #include "player_manager.hpp"
 #include "../../Projeto IOCP/UTIL/exception.h"
-#include "../../Projeto IOCP/TYPE/stda_error.h"
-#include "../../Projeto IOCP/UTIL/message_pool.h"
+#include "../UTIL/logger.hpp"
+
+#include "../TYPE/smart_calculator_player.hpp"
+#include "../TYPE/stadium_calculator_player.hpp"
+
+#include <algorithm>
 
 using namespace stdA;
 
-player_manager::player_manager(threadpool& _threadpool, uint32_t _max_session) : session_manager(_threadpool, _max_session) {
-
-	if (m_max_session != ~0u)
-		for (auto i = 0u; i < m_max_session; ++i)
-			m_sessions.push_back(new player(*(threadpool_base*)&m_threadpool));
-}
-
-player_manager::~player_manager() {
-}
-
-player *player_manager::findPlayer(uint32_t _uid, bool _oid) {
-
-	player *p = nullptr;
+PlayerManager::PlayerManager() : m_player_ctx() {
 
 #if defined(_WIN32)
-	EnterCriticalSection(&m_cs);
+	InitializeCriticalSection(&m_cs);
 #elif defined(__linux__)
-	pthread_mutex_lock(&m_cs);
+	INIT_PTHREAD_MUTEXATTR_RECURSIVE;
+	INIT_PTHREAD_MUTEX_RECURSIVE(&m_cs);
+	DESTROY_PTHREAD_MUTEXATTR_RECURSIVE;
 #endif
+}
 
-	for (auto& el : m_sessions) {
-		if (
-#if defined(_WIN32)
-			el->m_sock != INVALID_SOCKET 
-#elif defined(__linux__)
-			el->m_sock.fd != INVALID_SOCKET 
-#endif
-		&& ((!_oid) ? el->getUID() : el->m_oid) == _uid) {
-			p = (player*)el;
-			break;
-		}
+PlayerManager::~PlayerManager() {
+
+	try {
+		clearPlayersContext();
+	}catch (exception& e) {
+		// Garantir para n�o lan�ar exception no destructor
+		sLogger::getInstance().Log("[" + std::string(__FUNCTION__) + "][ErrorSystem] " + e.getFullMessageError(), eTYPE_LOG::TL_ERROR);
 	}
 
 #if defined(_WIN32)
-	LeaveCriticalSection(&m_cs);
+	DeleteCriticalSection(&m_cs);
 #elif defined(__linux__)
-	pthread_mutex_unlock(&m_cs);
+	pthread_mutex_destroy(&m_cs);
 #endif
-
-	return p;
 }
 
-std::vector< player* > player_manager::findAllGM() {
-	
-	std::vector< player* > v_gm;
+void PlayerManager::clearPlayersContext() {
+
+	try {
 
 #if defined(_WIN32)
-	EnterCriticalSection(&m_cs);
+		EnterCriticalSection(&m_cs);
 #elif defined(__linux__)
-	pthread_mutex_lock(&m_cs);
+		pthread_mutex_lock(&m_cs);
 #endif
 
-	for (auto& el : m_sessions)
-		if (
-#if defined(_WIN32)
-			el->m_sock != INVALID_SOCKET 
-#elif defined(__linux__)
-			el->m_sock.fd != INVALID_SOCKET 
-#endif
-		&& ((el->getCapability() & 4) || el->getCapability() & 128/*GM Player Normal*/))	// GM
-			v_gm.push_back((player*)el);
+		if (!m_player_ctx.empty()) {
 
-#if defined(_WIN32)
-	LeaveCriticalSection(&m_cs);
-#elif defined(__linux__)
-	pthread_mutex_unlock(&m_cs);
-#endif
+			for (auto& el : m_player_ctx)
+				if (el.second.getPlayer() != nullptr)
+					delete el.second.getPlayer();
 
-	return v_gm;
-}
-
-std::map< uint32_t, player* > player_manager::findAllFriend(std::vector< FriendInfoEx* > _v_friend) {
-	
-	std::map< uint32_t, player* > map_fi;
-
-	player *p = nullptr;
-
-	// n�o add o Mesmo Player, no Map
-	for (auto& el : _v_friend) {
-		if ((p = (player*)findSessionByUID(el->uid)) != nullptr) {
-
-			auto it = map_fi.find(p->m_pi.uid);
-
-			if (it == map_fi.end())
-				map_fi[p->m_pi.uid] = p;
+			m_player_ctx.clear();
 		}
+
+#if defined(_WIN32)
+		LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_unlock(&m_cs);
+#endif
+
+	}catch (exception& e) {
+
+#if defined(_WIN32)
+		LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_unlock(&m_cs);
+#endif
+
+		sLogger::getInstance().Log("[" + std::string(__FUNCTION__) + "][ErrorSystem] " + e.getFullMessageError(), eTYPE_LOG::TL_ERROR);
+	}
+}
+
+stContext* PlayerManager::makePlayerCtx(const uint32_t _uid, eTYPE_CALCULATOR_CMD _type) {
+	
+	stContext* ctx = nullptr;
+
+	try {
+
+#if defined(_WIN32)
+		EnterCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_lock(&m_cs);
+#endif
+
+		auto it = m_player_ctx.find(stKeyPlayer{
+			_uid,
+			_type
+		});
+
+		if (it == m_player_ctx.end()) {
+
+			auto it_r = m_player_ctx.insert({
+				stKeyPlayer{
+					_uid,
+					_type
+				},
+				stContext(
+					(_type == eTYPE_CALCULATOR_CMD::SMART_CALCULATOR)
+						? reinterpret_cast< ICalculatorPlayer* >(new SmartCalculatorPlayer(_uid))
+						: reinterpret_cast< ICalculatorPlayer* >(new StadiumCalculatorPlayer(_uid))
+				)
+			});
+
+			if (!it_r.second && it_r.first == m_player_ctx.end())
+				return ctx;
+
+			it = it_r.first;
+		}
+
+		ctx = &it->second;
+
+#if defined(_WIN32)
+		LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_unlock(&m_cs);
+#endif
+
+
+	}catch (exception& e) {
+
+#if defined(_WIN32)
+		LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_unlock(&m_cs);
+#endif
+
+		sLogger::getInstance().Log("[" + std::string(__FUNCTION__) + "][ErrorSystem] " + e.getFullMessageError(), eTYPE_LOG::TL_ERROR);
 	}
 
-	return map_fi;
+	return ctx;
 }
 
-std::map< uint32_t, player* > player_manager::findAllGuildMember(uint32_t _guild_uid) {
+stContext* PlayerManager::getPlayerCtx(const uint32_t _uid, eTYPE_CALCULATOR_CMD _type) {
 	
-	std::map< uint32_t, player* > map_gmi;
+	stContext* ctx = nullptr;
 
-	player *p = nullptr;
+	try {
 
 #if defined(_WIN32)
-	EnterCriticalSection(&m_cs);
+		EnterCriticalSection(&m_cs);
 #elif defined(__linux__)
-	pthread_mutex_lock(&m_cs);
+		pthread_mutex_lock(&m_cs);
 #endif
 
-	// n�o add o Mesmo player no Map
-	for (auto& el : m_sessions) {
+		auto it = m_player_ctx.find(stKeyPlayer{
+			_uid,
+			_type
+		});
 
-		if ((p = ((player*)el)) != nullptr && p->m_pi.guild_uid > 0 && p->m_pi.guild_uid == _guild_uid) {
+		if (it != m_player_ctx.end())
+			ctx = &it->second;
 
-			auto it = map_gmi.find(p->m_pi.uid);
+#if defined(_WIN32)
+		LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_unlock(&m_cs);
+#endif
 
-			if (it == map_gmi.end())
-				map_gmi[p->m_pi.uid] = p;
-		}
+	}catch (exception& e) {
+
+#if defined(_WIN32)
+		LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_unlock(&m_cs);
+#endif
+
+		sLogger::getInstance().Log("[" + std::string(__FUNCTION__) + "][ErrorSystem] " + e.getFullMessageError(), eTYPE_LOG::TL_ERROR);
 	}
+	
+	return ctx;
+}
+
+void PlayerManager::removeAllPlayerCtx(const uint32_t _uid) {
+
+	try {
 
 #if defined(_WIN32)
-	LeaveCriticalSection(&m_cs);
+		EnterCriticalSection(&m_cs);
 #elif defined(__linux__)
-	pthread_mutex_unlock(&m_cs);
+		pthread_mutex_lock(&m_cs);
 #endif
-	
-	return map_gmi;
+
+		auto it = m_player_ctx.end();
+
+		do {
+
+			it = std::find_if(m_player_ctx.begin(), m_player_ctx.end(), [_uid](auto& _el) {
+				return _el.second.getPlayer()->m_id == _uid;
+			});
+
+			if (it != m_player_ctx.end())
+				m_player_ctx.erase(it);
+
+		} while (it != m_player_ctx.end());
+
+#if defined(_WIN32)
+		LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_unlock(&m_cs);
+#endif
+
+	}catch (exception& e) {
+
+#if defined(_WIN32)
+		LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+		pthread_mutex_unlock(&m_cs);
+#endif
+
+		sLogger::getInstance().Log("[" + std::string(__FUNCTION__) + "][ErrorSystem] " + e.getFullMessageError(), eTYPE_LOG::TL_ERROR);
+	}
 }

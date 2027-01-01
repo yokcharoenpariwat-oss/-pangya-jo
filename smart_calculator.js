@@ -1,4 +1,7 @@
-const DEBUG_FLAG = false;
+// Arquivo smart_calculator.js
+// Criado em 31/08/2020 as 18:21 por Acrisio
+// Algoritmo que calcula o lançamento obliquo com resistência do meio e o efeito magnus.
+// Obtido atraves de engenharia reversa do pangya. 
 
 const DESVIO_SCALE_PANGYA_TO_YARD = 0.3125 / 1.5;
 
@@ -130,7 +133,7 @@ function calculeTypeDistanceByPosition(position1, position2) {
     return calculeTypeDistance(Math.sqrt(Math.pow(position1.x - position2.x) + Math.pow(position1.z - position2.z)) * 0.3125);
 }
 
-// JP Base ball Static Object, 0x00E47E30
+// JP Base ball Static Object
 class Ball {
 
     position = new Vector3D(0.0, 0.0, 0.0);
@@ -138,7 +141,7 @@ class Ball {
     slope = new Vector3D(0.0, 1.0, 0.0);
 
     // Ball Flag state process
-    state_process = 0;  // (0x00E47E30+0x04) 0x00E47E34
+    state_process = 0;
 
     max_height = 0.0;
     num_max_height = -1;
@@ -147,32 +150,27 @@ class Ball {
 
     // Velocity
     velocity = new Vector3D(0.0, 0.0, 0.0);
-    /*
-    ball_0C = 0.0;  // (0x00E47E30+0x0C) 0x00E47E3C
-    ball_10 = 0.0;  // (0x00E47E30+0x10) 0x00E47E40
-    ball_14 = 0.0;  // (0x00E47E30+0x14) 0x00E47E44
-    */
 
-    ball_28 = 0.0;  // (0x00E47E30+0x28) 0x00E47E58
-    ball_2C = 0.0;  // (0x00E47E30+0x2C) 0x00E47E5C
-    ball_30 = 0.0;  // (0x00E47E30+0x30) 0x00E47E60
+    ball_28 = 0.0;
+    ball_2C = 0.0;
+    ball_30 = 0.0;
 
-    curva = 0.0;    // (0x00E47E30+0x34) 0x00E47E64
-    spin = 0.0;     // (0x00E47E30+0x38) 0x00E47E68
+    curva = 0.0;
+    spin = 0.0; 
 
-    rotation_curve = 0.0;  // (0x00E47E30+0x3C) 0x00E47E6C - rotation curva
-    rotation_spin = 0.0;  // (0x00E47E30+0x40) 0x00E47E70 - rotation spin
+    rotation_curve = 0.0;
+    rotation_spin = 0.0; 
 
     // Flags
-    ball_44 = 0;    // (0x00E47E30+0x44) 0x00E47E74 - esse valor é setado em algum lugar
-    ball_48 = 0;    // (0x00E47E30+0x48) 0x00E47E78 - esse valor na inicialização é o mesmo do ball_44
-    ball_70 = -1;   // (0x00E47E30+0x70) 0x00E47EA0
-    ball_90 = 0;    // (0x00E47E30+0x90) 0x00E47EC0
+    ball_44 = 0;    
+    ball_48 = 0;    
+    ball_70 = -1; 
+    ball_90 = 0;  
 
-    ball_BC = 0;    // (0x00E47E30+0xBC) 0x00E47EEC
+    ball_BC = 0;
 
-    mass = 0.045926999;  // 0x00E47E30+0xC4) 0x00E47EF4 // Mass
-    diametro = 0.14698039;   // 0x00E47E30+0xC8) 0x00E47EF8 // diametro
+    mass = 0.045926999;
+    diametro = 0.14698039;
 
     copy(other) {
 
@@ -231,7 +229,7 @@ function getPowerShotFactory(ps) {
 const CLUB_TYPE = {
     WOOD: 0,
     IRON: 1,
-    PW: 2, // SW e PW, não vou fazer esse que ele recalcula a força dele pela distância, TYPE[0= ( < 10y), 1= ( < 15y), 2= ( < 28y), 3= ( < 58y), 4= ( >= 58y)], POWER(SW, PW)[0= (30y, 30y), 1= (30y, 30y), 2= (30y, 30y), 3= (60y, 60y), 4= (80y, 100y)] + cards e etc.
+    PW: 2,
     PT: 3
 }
 
@@ -473,9 +471,8 @@ class QuadTree {
     }
 
     gravityFactor = 1;
-    gravity = 34.295295715332; //9.8 * 1.094 * 3.2/*/0.3125*/ */; /// 0.3125; // gravity in Yards(scale pangya)
+    gravity = 34.295295715332; // gravity in Yards(scale pangya)
 
-    //_21D8 = 0.0; // Não sei bem o que é ainda
     _21D8_vect = new Vector3D(0.0, 0.0, 0.0);
 
     getGravity() {
@@ -562,15 +559,7 @@ class QuadTree {
         // tava cos2, neg_rad, neg_sin
         let vectA = new Vector3D(value2.neg_sin, value2.neg_rad, value2.cos2);
 
-        // !@ Teste
-        if (DEBUG_FLAG)
-            console.log(`Power final: ${pwr}`);
-
         vectA.multiplyScalar(pwr);
-
-        // !@ debug
-        if (DEBUG_FLAG)
-            console.log(vectA);
 
         let v1 = new Vector3D(value1.cos, value1.rad, value1.sin);
         let v2 = new Vector3D(value1._C, value1._10, value1._14);
@@ -587,15 +576,7 @@ class QuadTree {
             ? (this.club.getPower2(options.power.options, options.power.pwr, options.ps) * options.percentShot) * options.percentShot
             : 0.0;
 
-        // !@ Log
-        if (DEBUG_FLAG)
-            console.log(`Spin Rotation: ${this.ball.rotation_spin}`);
-
         this.ball.ball_48 = this.ball.ball_44; // Flag Power Shot
-
-        // Log
-        if (DEBUG_FLAG)
-            console.log(`Vel.X: ${this.ball.velocity.x}, Vel.Y: ${this.ball.velocity.y}, Vel.Z: ${this.ball.velocity.z}`);
     }
 
     getSlope(mira, line_ball) {
@@ -655,26 +636,10 @@ class QuadTree {
 
         let m2 = applyMatrix(m1, valuesDegreeToMatrix(value1));
 
-        // Log
-        if (DEBUG_FLAG) {
-
-            console.log('slope_matrix: ', slope_matrix);
-            console.log('value1: ', value1);
-            console.log('value2: ', value2);
-            console.log('value1 Matrix: ', valuesDegreeToMatrix(value1));
-            console.log('value2 Matrix: ', valuesDegreeToMatrix(value2));
-            console.log('m1: ', m1);
-            console.log('m2: ', m2);
-        }
-
         return m2.v2.x * _00D66CA0;
     }
 
     getValuesDegree(degree, option = 0) {
-
-        // !@ Debug
-        if (DEBUG_FLAG)
-            console.log(`degree rad: ${degree}`);
 
         let obj = new Object();
 
@@ -708,10 +673,6 @@ class QuadTree {
             obj._28 = 0.0;
             obj._2C = 0.0;
         }
-
-        // !@ debug
-        if (DEBUG_FLAG)
-            console.log(obj);
 
         return obj;
     }
@@ -768,8 +729,6 @@ class QuadTree {
             if (this.spike_init < 0 && this.cobra_init < 0 && this.club.type_distance == TYPE_DISTANCE.BIGGER_OR_EQUAL_58) {
 
                 this.ball.rotation_spin -= ((_00D66CA0 - (this.ball.spin * _00CFF040)) * _00D083A0);
-                //else quando a bola kika
-                //    ball.ball_40 -= _00D16928;
 
             }else if ((this.shot == SHOT_TYPE.SPIKE && this.spike_init >= 0) || (this.shot == SHOT_TYPE.COBRA && this.cobra_init >= 0))
                 this.ball.rotation_spin -= _00D083A0;
@@ -854,11 +813,6 @@ class QuadTree {
             }
         }
 
-        // if (this.ball.position.y > this.ball.max_height)
-        //     this.ball.max_height = this.ball.position.y;
-        // else if (this.ball.num_max_height == -1)
-        //     this.ball.num_max_height = this.ball.count;
-
         if (this.ball.velocity.y < 0 && this.ball.num_max_height < 0) {
 
             this.ball.max_altura = this.ball.position.y;
@@ -881,11 +835,6 @@ class QuadTree {
 
         this.ball.velocity.add(otherVect);
 
-        // check
-        if (this.ball.ball_70 == -1)
-            if (DEBUG_FLAG)
-                console.log("ball.ball_70 == -1");
-
         if (this.ball.num_max_height == -1) {
 
             let tmpVect = this._21D8_vect.clone().divideScalar(this.ball.mass).multiplyScalar(steptime);
@@ -905,14 +854,6 @@ class QuadTree {
 
         let retVect = new Vector3D(0.0, 0.0, 0.0);
 
-        if (this.ball.rotation_curve >= _00D3D008)
-            if (DEBUG_FLAG)
-                console.log("[00D3D008] < ball_3C");
-
-        if (this.ball.ball_90 == 0)
-            if (DEBUG_FLAG)
-                console.log("ball_90 == 0");
-
         if (this.ball.rotation_curve != 0) {
 
             let vectorb = new Vector3D(this.ball.velocity.z * _00D046A8, 0, this.ball.velocity.x);
@@ -925,7 +866,6 @@ class QuadTree {
             retVect.add(vectorb);
         }
 
-        // !@ Teste primeira vez
         if (this.shot == SHOT_TYPE.SPIKE && this.spike_init < 0)
             return new Vector3D(0.0, 0.0, 0.0);
         else if (this.shot == SHOT_TYPE.COBRA && this.cobra_init < 0)
@@ -939,14 +879,8 @@ class QuadTree {
 
         retVect.y = retVect.y - (this.getGravity() * this.ball.mass);
 
-        if (DEBUG_FLAG)
-            console.log(retVect.y);
-
         if (this.ball.rotation_spin != 0)
             retVect.y = retVect.y + (this.club.rotation_spin * _00D66CF8 * this.ball.rotation_spin);
-
-        if (DEBUG_FLAG)
-            console.log(retVect.y);
 
         let velVect = this.ball.velocity.clone();
         
@@ -965,8 +899,8 @@ const diffYZ = function(vect1, vect2) {
 
 const find_power = (power_player, club_info, shot, power_shot, distancia, altura, vento, angulo, terreno, spin, curva, slope, mira = undefined, percent = undefined) => {
 
-    const altura_colision = altura * 1.094 * 3.2/*0.3125*/ /*- 0.14/*Cup*/;
-    const distanciaScale = distancia * 3.2/*0.3125*/
+    const altura_colision = altura * 1.094 * 3.2;
+    const distanciaScale = distancia * 3.2;
     var vball = new Ball();
     const vclub = club;
 
@@ -980,7 +914,7 @@ const find_power = (power_player, club_info, shot, power_shot, distancia, altura
     let slope_mira_rad = 0.0;
 
     if (slope instanceof Vector3D) {
-
+        
         slope_mira_rad = slope.y;
         vball.slope = slope.clone();
 
@@ -988,14 +922,6 @@ const find_power = (power_player, club_info, shot, power_shot, distancia, altura
 
     }else if (!isNaN(slope))
         vball.slope = new Vector3D(slope * slope_break_to_curve_slope * -1, 1.0, 0.0);
-
-    // !@ Log
-    if (DEBUG_FLAG)
-        console.log(`Find: Altura: ${altura_colision}, Distância: ${distanciaScale}`);
-
-    // !@ Log
-    if (DEBUG_FLAG)
-        console.log(`Mira Degree Rad: ${mira || 0}`);
 
     const margin = 0.05;
     const limit_checking = 1000;
@@ -1008,11 +934,6 @@ const find_power = (power_player, club_info, shot, power_shot, distancia, altura
 
     wind.wind = vento;
     wind.degree = angulo;
-
-    let wind_vect = wind.getWind();
-
-    if (DEBUG_FLAG)
-        console.log(`Influência do vento: X: ${wind_vect.x}, Y: ${wind_vect.y}, Z: ${wind_vect.z}`);
 
     const options = {
         distance: distancia,
@@ -1049,14 +970,6 @@ const find_power = (power_player, club_info, shot, power_shot, distancia, altura
 
     const powerRange = vclub.getRange(options.power.options, options.power.pwr, options.ps);
 
-    // !@ Teste
-    if (DEBUG_FLAG)
-        console.log(`PowerRange: ${powerRange}`);
-
-    // !@ teste
-    if (DEBUG_FLAG)
-        console.log('Options:', options);
-
     const findAlturaColision = (qt, altura_colision) => {
 
         let count = 0;
@@ -1076,14 +989,6 @@ const find_power = (power_player, club_info, shot, power_shot, distancia, altura
         vball.copy(copy_ball);
 
         qt.ballProcess(_00D083A0, _00D083A0 * last_step);
-
-        // !@ Log
-        if (DEBUG_FLAG)
-            console.log(`(C)End: X: ${copy_ball.position.x}, Y: ${copy_ball.position.y}, Z: ${copy_ball.position.z}`);
-        
-        // !@ Log
-        if (DEBUG_FLAG)
-            console.log(`End: X: ${vball.position.x}, Y: ${vball.position.y}, Z: ${vball.position.z}, Dst: ${distanciaScale}`);
         
         if (Math.abs(distanciaScale - vball.position.z) <= margin)
             return 0;
@@ -1100,29 +1005,23 @@ const find_power = (power_player, club_info, shot, power_shot, distancia, altura
 
     do {
 
-        if (options.percentShot > 1.0)
-            options.percentShot = 1.0;
+        // 130% é um limite seguro, para ter a % da tacada mesmo que não chega, só para saber se estava perto e usar no macro de silvia cannon
+        if (options.percentShot > 1.3)
+            options.percentShot = 1.3;
         else if (options.percentShot < 0.0)
             options.percentShot = 0.1;
-
-        // !@ Teste
-        if (DEBUG_FLAG)
-            console.log(`Percent Shot: ${(options.percentShot*100).toFixed(4)} %`);
 
         qt.initShot(vball, vclub, wind, options);
 
         ret = findAlturaColision(qt, altura_colision);
-
-        // !@ Teste
-        if (DEBUG_FLAG)
-            console.log(`Ret: ${ret}`);
 
         if (ret == 0)
             isFind = true;
         else {
 
             // Não tem como achar a força por que nem mandando 100% chega
-            if (options.percentShot == 1.0 && ret > 0)
+            // 130% é um limite seguro, para ter a % da tacada mesmo que não chega, só para saber se estava perto e usar no macro de silvia cannon
+            if (options.percentShot == 1.3 && ret > 0)
                 break;
 
             // Não tem como achar a força por que não pode mandar 0.0 de porcentagem
@@ -1141,25 +1040,11 @@ const find_power = (power_player, club_info, shot, power_shot, distancia, altura
 
     if (isFind) {
 
-        // !@ log
-        if (DEBUG_FLAG)
-            console.log('Curva: ', vball.curva);
-
         found.power = options.percentShot;
         found.desvio = (vball.position.x + (options.position.x + (Math.tan(options.mira_rad) * distanciaScale))) * DESVIO_SCALE_PANGYA_TO_YARD
         found.power_range = powerRange;
+        found.smartData = { desvio: found.desvio, altura: altura_colision, club: vclub, options: options };
 
-        if (DEBUG_FLAG)
-            console.log(`Encontrou a força. ${(found.power * 100).toFixed(2)}% - ${(powerRange * found.power).toFixed(1)} - ${(found.desvio / 0.2167 * -1/* Invertido no visual */).toFixed(2)}`);
-
-    }else {
-        
-        if (DEBUG_FLAG) {
-
-            console.log(`Não encontrou a força. chegou no limite de ${limit_checking} tentativas`);
-
-            console.log(`Ret: ${ret}`);
-        }
     }
 
     return found;
@@ -1171,6 +1056,7 @@ const SHOT_TYPE = {
     SPIKE: 2,
     COBRA: 3,
 }
+
 
 function checkValidInput(value) {
         
@@ -1198,35 +1084,46 @@ function checkValidInputSlope(value) {
     return Number(value);
 }
 
-// Calcula
-function calc(user_input) {
+function calc(el) {
 
-    let power = checkValidInput(user_input.power);
-    let auxpart_pwr = checkValidInput(user_input.auxpart_pwr);
-    let card_pwr = checkValidInput(user_input.card_pwr);
-    let mascot_pwr = checkValidInput(user_input.mascot_pwr);
-    let card_ps_pwr = checkValidInput(user_input.ps_card_pwr);
+    let power = checkValidInput(document.getElementById('power').value);
+    let auxpart_pwr = checkValidInput(document.getElementById('auxpart_pwr').value);
+    let card_pwr = checkValidInput(document.getElementById('card_pwr').value);
+    let mascot_pwr = checkValidInput(document.getElementById('mascot_pwr').value);
+    let card_ps_pwr = checkValidInput(document.getElementById('card_ps_pwr').value);
 
-    let club = CLUB_INFO[CLUB_INFO_ENUM[user_input.club_index]];
+    let club = document.getElementById('club')
 
-    let shot = SHOT_TYPE[SHOT_TYPE_ENUM[user_input.shot_index]];
+    club = club.options[club.selectedIndex].value
 
-    let power_shot = POWER_SHOT_FACTORY[POWER_SHOT_FACTORY_ENUM[user_input.power_shot_index]];
+    club = CLUB_INFO[CLUB_INFO_ENUM[club]];
 
-    let distance = checkValidInput(user_input.distance);
-    let height = checkValidInput(user_input.height);
-    let wind = checkValidInput(user_input.wind);
-    let degree = checkValidInput(user_input.degree);
-    let ground = checkValidInput(user_input.ground)
-    let spin = checkValidInput(user_input.spin);
-    let curve = checkValidInput(user_input.curve);
-    let slope_break = checkValidInputSlope(user_input.slope_break);
+    let shot = document.getElementById('shot')
+
+    shot = shot.options[shot.selectedIndex].value
+
+    shot = SHOT_TYPE[SHOT_TYPE_ENUM[shot]];
+
+    let power_shot = document.getElementById('power_shot')
+
+    power_shot = power_shot.options[power_shot.selectedIndex].value
+
+    power_shot = POWER_SHOT_FACTORY[POWER_SHOT_FACTORY_ENUM[power_shot]];
+
+    let distance = checkValidInput(document.getElementById('distance').value);
+    let height = checkValidInput(document.getElementById('height').value);
+    let wind = checkValidInput(document.getElementById('wind').value);
+    let degree = checkValidInput(document.getElementById('degree').value);
+    let ground = checkValidInput(document.getElementById('ground').value)
+    let spin = checkValidInput(document.getElementById('spin').value);
+    let curve = checkValidInput(document.getElementById('curve').value);
+    let slope_break = checkValidInputSlope(document.getElementById('slope_break').value);
 
     // 100 % ground
     if (ground == 0.0)
         ground = 100.0;
 
-    let result = '';
+    let result = document.getElementById('result');
 
     // Make options
     const input_values = {
@@ -1312,52 +1209,121 @@ function calc(user_input) {
 
     if (f[index_f].power != -1) {
 
-        result = `${(f[index_f].power * 100).toFixed(1)}%, ${(f[index_f].power_range * f[index_f].power).toFixed(1)}y, ${((desvioByDegree(f[index_f].desvio, distance) / 0.2167)).toFixed(2)}pb`;
+        result.color = 'White';
+        result.innerHTML = `${(f[index_f].power * 100).toFixed(1)}%, ${(f[index_f].power_range * f[index_f].power).toFixed(1)}y, ${(desvioByDegree(f[index_f].desvio, distance) / 0.2167).toFixed(2)}pb Real(${(f[index_f].desvio / 0.2167 * -1).toFixed(2)}pb), Smart(${smartDesvio(f[index_f].smartData)})`;
 
     }else {
-
-        result = 'Não conseguiu calcular a tacada, não chega ou é muito fraco.'
+        result.color = 'darkRed'
+        result.innerHTML = 'Não conseguiu calcular a tacada, não chega ou é muito fraco.'
     }
+}
 
-    return result;
+function calcMycella(el) {
+
+    const shot_degree = checkValidInput(document.querySelector('#mycella>#shot-degree').value);
+    const align_degree = checkValidInput(document.querySelector('#mycella>#align-degree').value);
+    const slope_break = checkValidInput(document.querySelector('#mycella>#slope-break').value);
+
+    const slope_real = Math.abs(Math.cos(Math.abs(Math.PI  / 180 * (shot_degree - align_degree)))) * slope_break;
+
+    document.getElementById('degree').value = shot_degree;
+    document.getElementById('slope_break').value = (slope_real / getSlopeByResolution()).toFixed(3);
 }
 
 const YARDS_TO_PB = 0.2167;
 const YARDS_TO_PBA = 0.8668;
 const YARDS_TO_PBA_PLUS = 1.032;
-const YARDS_TO_PBA_40 = 2.58;
-const YARDS_TO_PBA_100 = 6.2;
 
 function desvioByDegree(yards, distance) {
     return Math.sin(Math.atan2(yards * -1.5, distance)) * distance / 1.5;
 }
 
-function smartDesvio(yards, distance) {
+function fix(value) {
 
-    yards = desvioByDegree(yards, distance);
+    if (value < 0)
+        value = Math.ceil(value);
+    else
+        value = Math.floor(value);
+
+    return value;
+}
+
+function getSlopeByResolution() {
+
+    const resolution = {
+        width: checkValidInput(document.getElementById('rel-width').value),
+        height: checkValidInput(document.getElementById('rel-height').value)
+    };
+
+    const auto_fit = document.getElementById('auto-fit').checked;
+
+    if (resolution.height < 480)
+        return 1.0;
+
+    let value = resolution.height / 480;
+
+    if (!auto_fit)
+        value = fix(value);
+
+    if (value == 0)
+        value = 1.0;
+
+    return value;
+}
+
+function getResolutionPBLimit() {
+
+    const resolution = {
+        width: checkValidInput(document.getElementById('rel-width').value),
+        height: checkValidInput(document.getElementById('rel-height').value)
+    };
+
+    let value = ((480 / resolution.height * 0.006) * (resolution.width / 2)) / YARDS_TO_PB;
+
+    if (value <= 0)
+        value = 1.0;
+
+    return value;
+}
+
+function smartDesvio(smartData) {
+
+    let MAX_PB = checkValidInput(document.getElementById('smart-dev-limit').value);
+
+    if (MAX_PB <= 0) // no limit
+        MAX_PB = Math.floor(getResolutionPBLimit() * 10) / 10;
+
+    const yards = desvioByDegree(smartData.desvio, smartData.options.distance);
 
     let pb_sample = yards / YARDS_TO_PB;
 
-    if (Math.abs(pb_sample) <= 5.0)
+    if (Math.abs(pb_sample) <= MAX_PB)
         return `${pb_sample.toFixed(2)}pb`;
 
     pb_sample = yards / YARDS_TO_PBA;
 
-    if (Math.abs(pb_sample) <= 5.0)
+    if (Math.abs(pb_sample) <= MAX_PB)
         return `${pb_sample.toFixed(2)}pba`;
 
     pb_sample = yards / YARDS_TO_PBA_PLUS;
 
-    if (Math.abs(pb_sample) <= 5.0)
+    if (Math.abs(pb_sample) <= MAX_PB)
         return `${pb_sample.toFixed(2)}pba+`;
 
-    pb_sample = yards / YARDS_TO_PBA_40;
+    // key 0 from keybord
+    let powerRange = 230;
 
-    if (Math.abs(pb_sample) <= 5.0)
-        return `${pb_sample.toFixed(2)}pba40`;
+    for (let i = 12; i >= 0; --i) {
+        
+        smartData.club.init(CLUB_INFO[CLUB_INFO_ENUM[i]]);
+        
+        powerRange = smartData.club.getRange(smartData.options.power.options, smartData.options.power.pwr, smartData.options.ps);
 
-    return `${(yards / YARDS_TO_PBA_100).toFixed(2)}pba100`;
+        pb_sample = (yards / YARDS_TO_PB) / ((powerRange * 3.2 * 1.4 - smartData.altura) * 0.0625)
+
+        if (Math.abs(pb_sample) <= MAX_PB)
+            return `${pb_sample.toFixed(2)}pba${powerRange}`
+    }
+    
+    return `${pb_sample.toFixed(2)}pba${powerRange}`
 }
-
-
-module.exports = calc;

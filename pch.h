@@ -1,14 +1,13 @@
-// Dicas para Começar: 
-//   1. Use a janela do Gerenciador de Soluções para adicionar/gerenciar arquivos
-//   2. Use a janela do Team Explorer para conectar-se ao controle do código-fonte
-//   3. Use a janela de Saída para ver mensagens de saída do build e outras mensagens
-//   4. Use a janela Lista de Erros para exibir erros
-//   5. Ir Para o Projeto > Adicionar Novo Item para criar novos arquivos de código, ou Projeto > Adicionar Item Existente para adicionar arquivos de código existentes ao projeto
-//   6. No futuro, para abrir este projeto novamente, vá para Arquivo > Abrir > Projeto e selecione o arquivo. sln
+// pch.h: esse é um arquivo de cabeçalho pré-compilado.
+// Os arquivos listados a seguir são compilados somente uma vez, melhorando o desempenho dos builds futuros.
+// Isso também afeta o desempenho do IntelliSense, incluindo a conclusão de código e muitos recursos de navegação de código.
+// No entanto, os arquivos listados aqui serão TODOS recompilados se qualquer um deles for atualizado entre builds.
+// Não adicione aqui arquivos que você atualizará com frequência, pois isso anula a vantagem de desempenho.
 
 #ifndef PCH_H
 #define PCH_H
 
-// TODO: adicione cabeçalhos que você deseja pré-compilar aqui
+// adicione os cabeçalhos que você deseja pré-compilar aqui
+#include "framework.h"
 
 #endif //PCH_H

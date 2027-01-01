@@ -1,13 +1,12 @@
 // Arquivo player_info.hpp
-// Criado em 29/07/2018 as 13:28 por Acrisio
-// Definiï¿½ï¿½o da classe PlayerInfo
+// Criado em 15/06/2020 as 15:07 por Acrisio
+// Definição da classe PlayerInfo
 
 #pragma once
 #ifndef _STDA_PLAYER_INFO_HPP
 #define _STDA_PLAYER_INFO_HPP
 
-#include "pangya_message_st.hpp"
-#include "../GAME/friend_manager.hpp"
+#include "pangya_rank_st.hpp"
 
 namespace stdA {
 	class PlayerInfo : public player_info {
@@ -15,15 +14,13 @@ namespace stdA {
 			PlayerInfo();
 			virtual ~PlayerInfo();
 
-			void clear();
+			virtual void clear();
 
 		public:
 			unsigned char m_state;
-			volatile uint32_t m_logout;	// Verifica se jï¿½ mandou pacote de deslogar
 
-			ChannelPlayerInfo m_cpi;
-
-			FriendManager m_friend_manager;
+			// Dados que usa para consultar o rank
+			search_dados_ex m_sd;			// Search dados
 	};
 }
 

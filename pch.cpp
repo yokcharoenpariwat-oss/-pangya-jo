@@ -1,5 +1,5 @@
-// pch.cpp: arquivo de origem correspondente ao cabeçalho pré-compilado; necessário para que a compilação seja bem-sucedida
+// pch.cpp: arquivo de origem correspondente ao cabeçalho pré-compilado
 
 #include "pch.h"
 
-// Em geral, ignore este arquivo, mas mantenha-o se você estiver usando cabeçalhos pré-compilados.
+// Quando você estiver usando cabeçalhos pré-compilados, esse arquivo de origem será necessário para que a compilação seja bem-sucedida.
