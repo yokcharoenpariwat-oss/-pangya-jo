@@ -17,13 +17,13 @@
                 $p = PlayerSingleton::getInstance();
 
                 if ($p != null && $p['logged'])
-                    $ip_session .= '[UID='.$p['UID'].'] ';
+                    $ip_session .= '[UID='.$p['uid'].'] ';
 
                 if (DEBUG_ERROR == DEBUG_TYPE::DT_SHOW_ALL_ERROR || DEBUG_ERROR == DEBUG_TYPE::DT_SHOW_ERROR)
-                    echo '[Lucia Attendance][Log] '.$ip_session.$log;
+                    echo '[GM Tools][Log] '.$ip_session.$log;
 
                 if (DEBUG_ERROR == DEBUG_TYPE::DT_SHOW_ALL_ERROR || DEBUG_ERROR == DEBUG_TYPE::DT_ONLY_FILE_ERROR)
-                    error_log('[Lucia Attendance][Log] '.$ip_session.$log, 0);
+                    error_log('[GM Tools][Log] '.$ip_session.$log, 0);
             }
         }
     }

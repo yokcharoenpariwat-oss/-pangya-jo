@@ -9,7 +9,6 @@
     class Itens {
 
         private $item = null;
-        private $card = null;
         private $state = false;
 
         public function __construct() {
@@ -20,16 +19,12 @@
 
             if (!$this->state) {
 
-                $this->item = json_decode(file_get_contents(BASE_LUCIA_ATTENDANCE_DIRECTORY."/source/items.json"));
-                $this->card = json_decode(file_get_contents(BASE_LUCIA_ATTENDANCE_DIRECTORY."/source/cards.json"));
+                $this->item = json_decode(file_get_contents(BASE_GACHA_DIRECTORY."/source/items.json"));
 
                 if (!$this->item)
                     DebugLog::Log("Não conseguiu carregar os itens do arquivo json.");
 
-                if (!$this->card)
-                    DebugLog::Log("Não conseguiu carregar os cards do arquivo json.");
-
-                $this->state = ($this->item && $this->card);
+                $this->state = ($this->item);
 
             }else
                 DebugLog::Log("Class Itens já está inicializada.");
@@ -39,9 +34,6 @@
 
             if ($this->item)
                 $this->item = null;
-
-            if ($this->card)
-                $this->card = null;
 
             $this->state = false;
         }
@@ -56,10 +48,6 @@
 
         public function getItens() {
             return $this->item;
-        }
-
-        public function getCards() {
-            return $this->card;
         }
     }
 

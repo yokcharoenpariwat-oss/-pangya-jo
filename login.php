@@ -1,14 +1,16 @@
 <?php
     // Arquivo login.php
-    // Criado em 28/02/2020 as 06:20 por Acrisio
-    // Definição e Implementão do login do Lucia Attendance
+    // Criado em 23/05/2020 as 17:37 por Acrisio
+    // Página de Login
 
     include_once("source/config.inc");
 
     include_once($_SERVER['DOCUMENT_ROOT'].'/config/db_manager_singleton.inc');
 
-    const LINK_UNKNOWN_ERROR = BASE_LUCIA_ATTENDANCE_URL."unknown_error.html";
-    const LINK_SUCCESS_LOGIN = BASE_LUCIA_ATTENDANCE_URL."index.php";
+    const LINK_UNKNOWN_ERROR = BASE_GACHA_URL."unknown_error.html";
+    
+    // tem que ser sem o https, só a pagina gacha_whats.php, por que se colocar o http o link todo ele reseta a session
+    const LINK_SUCCESS_LOGIN = /*BASE_GACHA_URL.*/"gacha_whats.php";
 
     $db = DBManagerSingleton::getInstanceDB($GLOBALS['DatabaseCurrentUsed']);
     $params = $db->params;
@@ -48,42 +50,40 @@
 
 			if (isset($row['uid']) && $row['uid'] > 0) {
 
-                // Pega as informações iniciais da Lucia Attendance do player
+                // Pega as informações iniciais da Guild do player
                 $params->clear();
                 $params->add('i', $row['uid']);
 
                 if (DatabaseConfig::_MSSQL_ === $GLOBALS['DatabaseCurrentUsed'])
-                    $query = 'exec '.$db->con_dados['DB_NAME'].'.ProcGetPlayerLuciaAttendanceInfo ?';
+                    $query = 'exec '.$db->con_dados['DB_NAME'].'.ProcGetPlayerGachaSystemInfo ?';
                 else if (DatabaseConfig::_PSQL_ === $GLOBALS['DatabaseCurrentUsed'])
-                    $query = 'select "_UID_" as "UID", "_ID_" as "ID", "_NICKNAME_" as "NICKNAME", "_IDState_" as "IDState", "_count_day_" as "count_day", "_last_day_attendance_" as "last_day_attendance", "_last_day_get_item_" as "last_day_get_item", "_try_hacking_count_" as "try_hacking_count", "_block_type_" as "block_type", "_block_end_date_" as "block_end_date" from '.$db->con_dados['DB_NAME'].'.ProcGetPlayerLuciaAttendanceInfo(?)';
+                    $query = 'select "_UID_" as "UID", "_ID_" as "ID", "_NICKNAME_" as "NICKNAME", "_LEVEL_" as "LEVEL", "_capability_" as "capability", "_IDState_" as "IDState", "_TICKET_" as "TICKET", "_TICKET_ID_" as "TICKET_ID", "_TICKET_SUB_" as "TICKET_SUB", "_TICKET_SUB_ID_" as "TICKET_SUB_ID" from '.$db->con_dados['DB_NAME'].'.ProcGetPlayerGachaSystemInfo(?)';
                 else
-                    $query = 'call '.$db->con_dados['DB_NAME'].'.ProcGetPlayerLuciaAttendanceInfo(?)';
+                    $query = 'call '.$db->con_dados['DB_NAME'].'.ProcGetPlayerGachaSystemInfo(?)';
 
                 if (($result = $db->db->execPreparedStmt($query, $params->get())) != null && $db->db->getLastError() == 0
                     && ($row = $result->fetch_assoc()) != null) {
 
                     if (isset($row['ID']) && isset($row['UID']) && isset($row['NICKNAME']) 
-                        && isset($row['IDState']) && isset($row['count_day']) && key_exists('last_day_attendance', $row) 
-                        && isset($row['try_hacking_count']) && isset($row['block_type']) && key_exists('block_end_date', $row)
-                        && key_exists('last_day_get_item', $row)) {
+                        && isset($row['TICKET']) && isset($row['LEVEL']) 
+                        && isset($row['TICKET_SUB']) && isset($row['IDState'])
+                        && isset($row['TICKET_ID']) && isset($row['TICKET_SUB_ID'])) {
 
                         $_SESSION['player'] =   [ 'logged' => true, 
                                                     'ID' => $row['ID'], 
                                                     'UID' => $row['UID'], 
-                                                    'NICKNAME' => mb_convert_encoding($row['NICKNAME'], "UTF-8", "SJIS"),
+                                                    'NICKNAME' => mb_convert_encoding($row['NICKNAME'], "UTF-8", "SJIS"), 
+                                                    'LEVEL' => $row['LEVEL'],
                                                     'IDState' => $row['IDState'],
-                                                    'COUNT_DAY' => $row['count_day'],
-                                                    'LAST_DAY_ATTENDANCE' => $row['last_day_attendance'],
-                                                    'LAST_DAY_GET_ITEM' => $row['last_day_get_item'],
-                                                    'TRY_HACKING_COUNT' => $row['try_hacking_count'],
-                                                    'BLOCK_TYPE' => $row['block_type'],
-                                                    'BLOCK_END_DATE' => $row['block_end_date']
+                                                    'TICKET' => $row['TICKET'],
+                                                    'TICKET_ID' => $row['TICKET_ID'],
+                                                    'TICKET_SUB' => $row['TICKET_SUB'],
+                                                    'TICKET_SUB_ID' => $row['TICKET_SUB_ID']
                                                 ];
                                                 
                         // Success Login
-                        header("Location: ".LINK_SUCCESS_LOGIN.'?lg=ok');
-                        //header("Location: ".LINK_UNKNOWN_ERROR);
-                    
+                        header("Location: ".LINK_SUCCESS_LOGIN);
+                        
                     }else
                         header("Location: ".LINK_UNKNOWN_ERROR);
                 

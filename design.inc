@@ -1,25 +1,27 @@
 <?php
     // Arquivo design.inc
-    // Criado em 28/02/2020 as 06:54 por Acrisio
+    // Criado em 23/05/2020 as 19:59 por Acrisio
     // Definição e Implementação da classe Static Design
 
     include_once('player_singleton.inc');
     include_once('config.inc');
     include_once('debug_log.inc');
 
-    const LINKS = [ 'LOGIN_ERROR' => BASE_LUCIA_ATTENDANCE_URL.'unknown_error.html',
-                    'INDEX' => BASE_LUCIA_ATTENDANCE_URL.'index.php',
-                    'REWARD' => BASE_LUCIA_ATTENDANCE_URL.'reward.php',
-                    'REWARD_NOTICE' => BASE_LUCIA_ATTENDANCE_URL.'reward_notice.php',
-                    'UNKNOWN_ERROR' => BASE_LUCIA_ATTENDANCE_URL.'unknown_error.html'];
+    // tem que ser sem o https, só a pagina gacha_whats.php, por que se colocar o http o link todo ele reseta a session
+    const LINKS = [ 'LOGIN_ERROR' => BASE_GACHA_URL.'unknown_error.html',
+                    'CURRENT_INDEX' => BASE_GACHA_URL.'current/gacha_item.php',
+                    'LIST_ITEM' => /*BASE_GACHA_URL.*/'list_item.php',
+                    'GACHA_WHATS' => /*BASE_GACHA_URL.*/'gacha_whats.php',
+                    'GACHA_LOTTERY' => /*BASE_GACHA_URL.*/'gacha_lottery.php',
+                    'UNKNOWN_ERROR' => BASE_GACHA_URL.'unknown_error.html'];
 
     class Design {
 
         static public function checkIE() {
             
             if (stristr($_SERVER['HTTP_USER_AGENT'], 'MSIE 7.0;') == null 
-		        || stristr($_SERVER['HTTP_USER_AGENT'], 'compatible;') == null
-		        || !preg_match("/Trident\/[345678]\.[01];/", $_SERVER['HTTP_USER_AGENT'])) {
+                || stristr($_SERVER['HTTP_USER_AGENT'], 'compatible;') == null
+                || !preg_match("/Trident\/[345678]\.[01];/", $_SERVER['HTTP_USER_AGENT'])) {
 
                 DebugLog::Log("Bad navigator request. (".$_SERVER['HTTP_USER_AGENT'].")");
 
@@ -31,7 +33,7 @@
             }
         }
 
-        static private function checkLogin() {
+        static public function checkLogin() {
 
             // Verifica se o player esta conectado
             if (PlayerSingleton::getInstance() == null || !PlayerSingleton::getInstance()['logged']) {
@@ -79,21 +81,14 @@
 
             echo '<head>';
 
-            echo '<meta content="IE=5.0000" http-equiv="X-UA-Compatible">';
+            echo '<meta content="IE=7.0000" http-equiv="X-UA-Compatible">';
 
             echo '<meta charset="UTF-8">';
 
-            echo '<meta content="no-cache" http-equiv="pragma">';
-            echo '<meta content="no-store" http-equiv="cache-control">';
-            echo '<meta content="no-cache" http-equiv="cache-control">';
-
-            echo '<link rel="stylesheet" href="include/pangya.css">';
-
-            echo '<script language="javascript" src="include/Stop_KeyFunction.js"></script>';
-            
-            // New Loading
-            echo '<script language="javascript" src="include/loading.js" defer="defer"></script>';
-            
+            echo '<script type="text/javascript" src="./include/jquery-1.8.2.min.js"></script>';
+            echo '<script type="text/javascript" src="./include/jquery-ui-1.9.1.custom.min.js"></script>';
+            echo '<script type="text/javascript" src="./include/Stop_KeyFunction.js"></script>';
+            echo '<script type="text/javascript" src="./include/gacha_common.js"></script>';
         }
 
         static public function endHead() {
@@ -107,7 +102,7 @@
             echo '</head>';
         }
 
-        static public function beginBody($onload) {
+        static public function beginBody() {
 
             // Verifica se está com navegador correto(acessando pelo ProjectG)
             self::checkIE();
@@ -115,28 +110,12 @@
             // Verifica se o player esta conectado
             self::checkLogin();
 
-            echo '<body '.($onload ? 'onload="init()"' : '').' background="img/bg.png" style="background-repeat: no-repeat; width: 800px; height: 553px">';
+            echo '<body style="background-color:#FFFFFF;">';
 
-            // Loading
-            self::loading();
-        }
+            echo '<div style="position:absolute; left:0px; top:0px; width:800px; height:555px; background:url(img/gacha_bg.png);">';
 
-        static private function loading() {
-
-            // Tela de loading
-            echo '<img id="myImg" src="img/legenda.png" style="position:absolute; z-index:1; width:800px; height:553px; background-color: black">';
-            echo '<table id="BlockLoading" width="800" height="553" border="0" padding="0" style="position:absolute; z-index:10;">
-                    <tr>
-                        <td width="50%" align="right" vAlign="middle">
-                            <font id="LStrong" style="display:none; color:white; font-weight:bold; font-size: 30px;">
-                                Loading
-                            </font>
-                        </td>
-                        <td align="left" vAlign="middle">
-                            <div id="LoadingAnim" style="display:inline; color:white; font-weight:bold; font-size: 30px; margin-left: 10px"></div>
-                        </td>
-                    </tr>
-                </table>';
+            self::menuLeft();
+            self::top();
         }
 
         static public function endBody() {
@@ -147,6 +126,8 @@
             // Verifica se o player esta conectado
             self::checkLogin();
 
+            echo '</div>';
+            echo '</div>';
             echo '</body>';
         }
 
@@ -166,6 +147,85 @@
 
             // Verifica se o player esta conectado
             self::checkLogin();
+        }
+
+        static public function menuLeft() {
+
+            // Verifica se está com navegador correto(acessando pelo ProjectG)
+            self::checkIE();
+
+            // Verifica se o player esta conectado
+            self::checkLogin();
+
+            echo '<div style="position:absolute; left:0px; top:0px; width:190px; height:550px;">
+                    <div style="position:absolute; left:0px; top:0px; width:190px; height:550px;">
+
+                        <div style="position:absolute; left:20px; top:20px; width:160px; height:35px;">
+                            <a href="'.LINKS['GACHA_WHATS'].'"><img src="img/btn_01.png" width="160" height="35" alt="" /></a>
+                        </div>
+                        <div style="position:absolute; left:20px; top:65px; width:160px; height:35px;">
+                            <a href="'.LINKS['CURRENT_INDEX'].'" target="_blank"><img src="img/btn_02.png"
+                                    width="160" height="35" alt="" /></a></div>
+                        <div style="position:absolute; left:20px; top:110px; width:160px; height:35px;">
+                            <a href="'.LINKS['LIST_ITEM'].'"><img src="img/btn_03.png" width="160" height="35" alt="" /></a>
+                        </div>
+
+                        <div class="ticket_count"
+                            style="position:absolute; left:100px; top:292px; width:72px; height:17px;">
+                            <div id="_NowTicket" class="StatusDIV4">'.PlayerSingleton::getInstance()['TICKET'].'</div>
+                        </div>
+                        <div class="ticket_count"
+                            style="position:absolute; left:100px; top:323px; width:72px; height:17px;">
+                            <div id="_NowSubTicket" class="StatusDIV4">'.PlayerSingleton::getInstance()['TICKET_SUB'].'</div>
+                        </div>
+                        <div class="ticket_count"
+                            style="position:absolute; left:100px; top:353px; width:72px; height:17px;">
+                            <div id="_RestPlay" class="StatusDIV3">'.PlayerSingleton::getTotalTicketToPlay(PlayerSingleton::getInstance()).'</div>
+                        </div>
+
+                        <div style="position:absolute; left:14px; top:380px; width:172px; height:78px;">
+                            <input type="image" src="img/btn_12.png" width="172" height="78" alt="" value=""
+                                '.(PlayerSingleton::checkPlayerHaveTicketToPlay(PLAY_MODO::PM_TEN) ? 'onclick="javascript:dialogOpen(10); return false;"' : '').' /></div>
+
+                        <div style="position:absolute; left:14px; top:458px; width:172px; height:78px;">
+                            <input type="image" src="img/btn_04.png" width="172" height="78" alt="" value=""
+                                '.(PlayerSingleton::checkPlayerHaveTicketToPlay(PLAY_MODO::PM_ONE) ? 'onclick="javascript:dialogOpen(1); return false;"' : '').' /></div>
+
+                        <div id="dialogWindow"
+                            style="position:fixed; width:400px; height:300px; top:150px; left:200px; z-index:50; display:none;">
+                            <div
+                                style="position:absolute; left:0px; top:0px; width:400px; height:300px; background:url(img/popup/bg.png) no-repeat; ">
+                                <div id="Msg_gachaPlay" align="center"
+                                    style="position:absolute; left:30px; top:46px; width:341px; height:58px; display:table-cell; vertical-align:middle; font-size:small; font-family: Arial Black;">
+                                </div>
+                                <div style="position:absolute; left:0px; top:236px; width:200px; height:48px;">
+                                    <input id="Btn_gachaPlay" type="image" src="img/popup/pop_06.png" width="200"
+                                        height="48" alt="" value="" style="overflow:hidden; outline:none;"
+                                        onclick="javascript:goGacha();" />
+                                </div>
+                                <div style="position:absolute; left:200px; top:236px; width:200px; height:48px;">
+                                    <input id="Btn_gachaNonPlay" type="image" src="img/popup/pop_07.png" width="200"
+                                        height="48" alt="" value="" style="overflow:hidden; outline:none;"
+                                        onclick="javascript:dialogClose();" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>';
+        }
+
+        static public function top() {
+
+            // Verifica se está com navegador correto(acessando pelo ProjectG)
+            self::checkIE();
+
+            // Verifica se o player esta conectado
+            self::checkLogin();
+
+            echo '<div style="position:absolute; left:190px; top:0px; width:610px; height:100px;"><img
+                        src="img/gacha_title03.png" width="610" height="100" />
+                </div>';
         }
     }
 ?>

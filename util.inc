@@ -1,5 +1,44 @@
 <?php
     // Arquivo util.inc
+    // Criado em 24/05/2020 as 22:27 por Acrisio
+    // Definição e Implementação das funções uteis para o Gacha Lottery System
+
+    // Get Random Seed From TYPE
+	function getSeedType($type) {
+		
+		$rnd = rand() % 10;
+		
+		return ($rnd % 3) == $type ? $rnd : (((int)($rnd / 3) * 3) + $type) % 9;
+	}
+	
+	// Random String INT N characters
+	function randRange($max) {
+		
+		$max = (isset($max) && is_numeric($max) && $max > 0) ? $max : 1;
+		
+		$seed = "";
+		
+		for ($i = 0; $i < $max; $i++)
+			$seed .= ''.(rand() % 10);
+		
+		return $seed;
+    }
+    
+    // PUT SEED RANDOM INTO SEQUENCE RANDOM
+    function putSeedIntoRandom($type) {
+
+        $seed = getSeedType($type);
+        
+        $str = randRange((rand() % 5) + 11);
+        
+        // Index to choice Type Premium
+        $str[5] = $seed;
+        
+        return $str;
+    }
+
+    // Item db check
+    // Arquivo util.inc
     // Criado em 28/02/2020 as 08:15 por Acrisio
     // Definição das funções de suporte para as classes do Sistema Lucia Attendance
 
