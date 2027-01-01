@@ -3,7 +3,6 @@
     // Criado em 19/07/2019 as 05:11 por Acrisio
     // Definição e Implementação da classe DBManagerSingleton
 
-    // Config do Pangya Document Root
     include_once($_SERVER['DOCUMENT_ROOT']."/config/config.inc");
 
     if (_MSSQL_)

@@ -3,10 +3,11 @@
     // Criado em 26/03/2020 as 17:49 por Acrisio
     // Definição da classe Logger
 
-    include_once($_SERVER['DOCUMENT_ROOT'].'/config/config.inc');
+    include_once($_SERVER['DOCUMENT_ROOT'].'/EntryPoint/config/config.inc');
+    include_once($_SERVER['DOCUMENT_ROOT'].'/EntryPoint/source/player_singleton.inc');
 
-    define('LOG_PATH', $_SERVER['DOCUMENT_ROOT'].'/log/log.log');
-    define('BASE_LOG', "[Notification]");
+    define('LOG_PATH', $_SERVER['DOCUMENT_ROOT'].'/EntryPoint/log/log.log');
+    define('BASE_LOG', "[ETP]");
 
     class Logger {
         private $path = LOG_PATH;
@@ -19,7 +20,28 @@
             if (empty($_type))
                 $_type = "UNKNOWN";
 
-            file_put_contents($this->path, $this->nowDate().' ['.$this->getIP().'] '.BASE_LOG.eTYPE_PLATAFORM_LOG[$_type].$_log.PHP_EOL, FILE_APPEND);
+            $log_content = $this->nowDate().' ['.$this->getIP().'] '.BASE_LOG.eTYPE_PLATAFORM_LOG[$_type];
+            
+            // Player UID
+            $log_content .= $this->getPlayer();
+            
+            // Log
+            $log_content .= $_log.PHP_EOL;
+
+            // Put Log content in file log
+            file_put_contents($this->path, $log_content, FILE_APPEND);
+        }
+
+        private function getPlayer() {
+
+            $player_uid = '';
+
+            $p = PlayerSingleton::getInstance();
+
+            if ($p != null && $p['logged'])
+                $player_uid .= "Player[UID=".$p['UID']."] ";
+
+            return $player_uid;
         }
 
         private function nowDate() {
