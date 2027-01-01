@@ -1,6 +1,6 @@
 // Arquivo player_manager.hpp
-// Criado em 02/02/2021 as 17:23 por Acrisio
-// Definição da classe player_manager
+// Criado em 29/07/2018 as 13:44 por Acrisio
+// Definiï¿½ï¿½o da classe player_manager
 
 #pragma once
 #ifndef _STDA_PLAYER_MANAGER_HPP
@@ -9,21 +9,24 @@
 #include <vector>
 #include "player.hpp"
 #include "../../Projeto IOCP/SOCKET/session_manager.hpp"
+#include "../TYPE/pangya_message_st.hpp"
 
 namespace stdA {
-
 	class player_manager : public session_manager {
 		public:
-			player_manager(threadpool& _threadpool, unsigned long _max_session);
+			player_manager(threadpool& _threadpool, uint32_t _max_session);
 			virtual ~player_manager();
 
-			//virtual void clear() override;
+			//virtual void clear();
 
-			virtual std::vector< player* > getAllPlayer();
+			virtual player *findPlayer(uint32_t _uid, bool _oid = false);
+			
+			virtual std::vector< player* > findAllGM();
 
-			virtual player *findPlayer(unsigned long _uid, bool _oid = false);
-			virtual std::vector< player* > findPlayerByType(unsigned long _type);
-			virtual std::vector< player* > findPlayerByTypeExcludeUID(unsigned long _type, unsigned long _uid);
+			virtual std::map< uint32_t, player* > findAllFriend(std::vector< FriendInfoEx* > _v_friend);
+
+			// Procura todos players online pelo Guild UID
+			virtual std::map< uint32_t, player* > findAllGuildMember(uint32_t _guild_uid);
 	};
 }
 

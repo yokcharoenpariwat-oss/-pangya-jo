@@ -1,72 +1,142 @@
 // Arquivo player_manager.cpp
-// Criado em 02/02/2021 as 17:26 por Acrisio
-// Implemenetação da classe player_manager
+// Criado em 29/07/2018 as 13:50 por Acrisio
+// Implementaï¿½ï¿½o da classe player_manager
 
-#pragma pack(1)
+#if defined(_WIN32)
+#pragma once
+#endif
+
+#if defined(_WIN32)
 #include <WinSock2.h>
+#endif
+
 #include "player_manager.hpp"
+#include "../../Projeto IOCP/UTIL/exception.h"
+#include "../../Projeto IOCP/TYPE/stda_error.h"
+#include "../../Projeto IOCP/UTIL/message_pool.h"
 
 using namespace stdA;
 
-player_manager::player_manager(threadpool& _threadpool, unsigned long _max_session) : session_manager(_threadpool, _max_session) {
+player_manager::player_manager(threadpool& _threadpool, uint32_t _max_session) : session_manager(_threadpool, _max_session) {
 
-	if (m_max_session != ~0ul)
-		for (auto i = 0ul; i < m_max_session; ++i)
+	if (m_max_session != ~0u)
+		for (auto i = 0u; i < m_max_session; ++i)
 			m_sessions.push_back(new player(*(threadpool_base*)&m_threadpool));
 }
 
 player_manager::~player_manager() {
 }
 
-std::vector< player* > player_manager::getAllPlayer() {
-	
-	std::vector< player* > v_p;
+player *player_manager::findPlayer(uint32_t _uid, bool _oid) {
 
-	std::for_each(m_sessions.begin(), m_sessions.end(), [&](auto& el) {
-		v_p.push_back((player*)el);
-	});
+	player *p = nullptr;
 
-	return v_p;
-}
-
-player* player_manager::findPlayer(unsigned long _uid, bool _oid) {
-	
-	player *_player = nullptr;
-
+#if defined(_WIN32)
 	EnterCriticalSection(&m_cs);
+#elif defined(__linux__)
+	pthread_mutex_lock(&m_cs);
+#endif
 
 	for (auto& el : m_sessions) {
-		if (el->m_sock != INVALID_SOCKET && ((!_oid) ? el->getUID() : el->m_oid) == _uid) {
-			_player = (player*)el;
+		if (
+#if defined(_WIN32)
+			el->m_sock != INVALID_SOCKET 
+#elif defined(__linux__)
+			el->m_sock.fd != INVALID_SOCKET 
+#endif
+		&& ((!_oid) ? el->getUID() : el->m_oid) == _uid) {
+			p = (player*)el;
 			break;
 		}
 	}
 
+#if defined(_WIN32)
 	LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+	pthread_mutex_unlock(&m_cs);
+#endif
 
-	return _player;
+	return p;
 }
 
-std::vector< player* > player_manager::findPlayerByType(unsigned long _type) {
+std::vector< player* > player_manager::findAllGM() {
 	
-	std::vector< player* > v_p;
+	std::vector< player* > v_gm;
 
-	std::for_each(m_sessions.begin(), m_sessions.end(), [&](auto& el) {
-		if (el != nullptr && el->getCapability()/*Tipo*/ == _type)
-			v_p.push_back((player*)el);
-	});
+#if defined(_WIN32)
+	EnterCriticalSection(&m_cs);
+#elif defined(__linux__)
+	pthread_mutex_lock(&m_cs);
+#endif
 
-	return v_p;
+	for (auto& el : m_sessions)
+		if (
+#if defined(_WIN32)
+			el->m_sock != INVALID_SOCKET 
+#elif defined(__linux__)
+			el->m_sock.fd != INVALID_SOCKET 
+#endif
+		&& ((el->getCapability() & 4) || el->getCapability() & 128/*GM Player Normal*/))	// GM
+			v_gm.push_back((player*)el);
+
+#if defined(_WIN32)
+	LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+	pthread_mutex_unlock(&m_cs);
+#endif
+
+	return v_gm;
 }
 
-std::vector< player* > player_manager::findPlayerByTypeExcludeUID(unsigned long _type, unsigned long _uid) {
+std::map< uint32_t, player* > player_manager::findAllFriend(std::vector< FriendInfoEx* > _v_friend) {
 	
-	std::vector< player* > v_p;
+	std::map< uint32_t, player* > map_fi;
 
-	std::for_each(m_sessions.begin(), m_sessions.end(), [&](auto& el) {
-		if (el != nullptr && el->getCapability()/*Tipo*/ == _type && el->getUID() != _uid)
-			v_p.push_back((player*)el);
-	});
+	player *p = nullptr;
 
-	return v_p;
+	// nï¿½o add o Mesmo Player, no Map
+	for (auto& el : _v_friend) {
+		if ((p = (player*)findSessionByUID(el->uid)) != nullptr) {
+
+			auto it = map_fi.find(p->m_pi.uid);
+
+			if (it == map_fi.end())
+				map_fi[p->m_pi.uid] = p;
+		}
+	}
+
+	return map_fi;
+}
+
+std::map< uint32_t, player* > player_manager::findAllGuildMember(uint32_t _guild_uid) {
+	
+	std::map< uint32_t, player* > map_gmi;
+
+	player *p = nullptr;
+
+#if defined(_WIN32)
+	EnterCriticalSection(&m_cs);
+#elif defined(__linux__)
+	pthread_mutex_lock(&m_cs);
+#endif
+
+	// nï¿½o add o Mesmo player no Map
+	for (auto& el : m_sessions) {
+
+		if ((p = ((player*)el)) != nullptr && p->m_pi.guild_uid > 0 && p->m_pi.guild_uid == _guild_uid) {
+
+			auto it = map_gmi.find(p->m_pi.uid);
+
+			if (it == map_gmi.end())
+				map_gmi[p->m_pi.uid] = p;
+		}
+	}
+
+#if defined(_WIN32)
+	LeaveCriticalSection(&m_cs);
+#elif defined(__linux__)
+	pthread_mutex_unlock(&m_cs);
+#endif
+	
+	return map_gmi;
 }
