@@ -1,1 +1,0 @@
-# -pangya-jo
