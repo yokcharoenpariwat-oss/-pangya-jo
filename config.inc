@@ -1,51 +1,40 @@
 <?php
-    // Arquivo config.inc, tem as configurações de autenticação da API do Pagseguro e Paypal
+    // Arquivo config.inc
+    // Criado em 02/12/2020 as 20:21 por Acrisio
+    // Definição das configuração usado no sistema ETP
 
-	// Debug Flag
-	define('DEBUG_NOTIFY', false);
+    // Name site or IP
+    define('NAME_SITE', 'superss.ga');
 
-	#Configura o banco de dados do mysql
-	include_once('database_config.inc');
-
-	$GLOBALS['DatabaseConfigInstance'] = new DatabaseConfig();
-
-	// MySQL
-	$GLOBALS['DatabaseConfigInstance']->addConfig(DatabaseConfig::_MYSQL_, "127.0.0.1:3308", "pangya", "pangya", "pangya");
-
-	// MSSQL
-	$GLOBALS['DatabaseConfigInstance']->addConfig(DatabaseConfig::_MSSQL_, "pangyaPHP", "pangya", "pangyaPHP", "pangya");
-
-	// PostgreSQL
-	$GLOBALS['DatabaseConfigInstance']->addConfig(DatabaseConfig::_PSQL_, "pangyaPHP_pg", "pangya", "pangyaPHP", "pangya");
-
-	// Server Database current in use
-	$GLOBALS['DatabaseCurrentUsed'] = DatabaseConfig::_MYSQL_;
-
-	// log types
-	define('eTYPE_PLATAFORM_LOG', [
-        "PAYPAL" => "[PayPal] ",
+    // Debug Flag
+    define('DEBUG_ETP', false);
+    
+    define('eTYPE_PLATAFORM_LOG', [
+        "ENTRYPOINT" => "[Entry Point] ",
+        "DONATION_REGISTER" => "[Donation Register] ",
+        "EPIN_EXCHANGE" => "[E-Pin Exchange] ",
         "PAGSEGURO" => "[PagSeguro] ",
-        "UNKNOWN" => "[Unknown] "
-	]);
-	
-	define('eTYPE_PLATAFORM', [
-		"PAGSEGURO" => 2,
-		"PAYPAL" => 1
-	]);
+        "PAYPAL" => "[PayPal] ",
+        "UNKNOWN" => "[UNKNOWN] "
+    ]);
 
+    define('eTYPE_PLATAFORM', [
+        "PAGSEGURO" => 2,
+        "PAYPAL" => 1
+    ]);
+
+    define('ENTRYPOINT', "ENTRYPOINT");
+    define('DONATION_REGISTER', "DONATION_REGISTER");
+    define('EPIN_EXCHANGE', "EPIN_EXCHANGE");
     define('PAGSEGURO', "PAGSEGURO");
-	define('PAYPAL', "PAYPAL");
-	
-	define('DONATION_TO_CP', 20); // 20 * 1 real
+    define('PAYPAL', "PAYPAL");
+    define('UNKNOWN_LOG', "UNKNOWN");
 
-	// Base directory
-	define('BASE_NOTIFY_DIRECTORY', $_SERVER['DOCUMENT_ROOT'].'/');
+    define('DONATION_TO_CP', 20); // 20 * 1 real
 
-    // PagSeguro dados
-    define('PAG_AUTH_EMAIL', "seu email do pagseguro");
-	define('PAG_AUTH_TOKEN', 'seu token do pagseguro');
-	
-	// PayPal dados
-	define('PAY_AUTH_EMAIL', "seu email do paypal");
-	define('PAY_AUTH_TOKEN', "seu email do paypal")
+    // Base Addr Entry Point
+    define('BASE_ETP_URL', $_SERVER['REQUEST_SCHEME'].'://'.NAME_SITE.':'.$_SERVER['SERVER_PORT'].'/EntryPoint/');
+
+    // Base Folder Entry Point System
+    define('BASE_ETP_DIRECTORY', $_SERVER['DOCUMENT_ROOT'].'/EntryPoint/');
 ?>

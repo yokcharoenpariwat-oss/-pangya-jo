@@ -1,6 +1,6 @@
 <?php
 
-    require_once($_SERVER['DOCUMENT_ROOT']."/../pangya/phpmailer/class.phpmailer.php");
+    require_once($_SERVER['DOCUMENT_ROOT']."/phpmailer/class.phpmailer.php");
 
     define('GUSER', '#');	// <-- Insira aqui o seu GMail
     define('GPWD', '#');		// <-- Insira aqui a senha do seu GMail
